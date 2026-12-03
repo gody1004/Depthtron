@@ -47,12 +47,18 @@ jobs:
       - name: Compile Depthtron and its renderer
         run: |
           set -euo pipefail
+          ocio_rev=557b9818dcad8b415685fa964dd6dd102f031d2a
+          wget --no-verbose -O ocio.tar.gz "https://github.com/NatronGitHub/OpenColorIO-Configs/archive/$ocio_rev.tar.gz"
+          tar -xzf ocio.tar.gz
+          ocio_dir="$PWD/OpenColorIO-Configs-$ocio_rev"
+          test -d "$ocio_dir/natron"
           cmake -S . -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_C_FLAGS_RELEASE="-O1 -DNDEBUG" \
             -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG" \
             -DCMAKE_PREFIX_PATH="$(cygpath -m "$MINGW_PREFIX")" \
             -DPython3_EXECUTABLE="$(cygpath -m "$MINGW_PREFIX/bin/python.exe")" \
+            -DNATRON_OCIO_CONFIGS_DIR="$(cygpath -m "$ocio_dir")" \
             -DNATRON_BUILD_TESTS=OFF -DNATRON_BUILD_CONFIG=SNAPSHOT \
             -DNATRON_INSTALL_LAYOUT=PORTABLE -DNATRON_NO_ASSERTIONS=ON -DNATRON_USE_OPENMP=ON
           cmake --build build --parallel "$(nproc)" --target Natron NatronRenderer NatronPython
