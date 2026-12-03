@@ -1,0 +1,73 @@
+name: Depthtron Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: depthtron-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 75
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: git unzip wget
+      - name: Install the SDK used by the upstream x64 portable runtime
+        run: |
+          set -euo pipefail
+          sdk=natron_package_repo-20261130-1.zip
+          wget --no-verbose -O "$sdk" "https://github.com/NatronGitHub/Natron/releases/download/windows-mingw-package-repo/$sdk"
+          printf '%s  %s\n' ef6cafd372dcac10b6156538deef6fbbc89ff5dfdb0ba88b89aaffd48c5a3c0c "$sdk" | sha256sum -c -
+          unzip -q "$sdk" -d natron-pacman
+          unset GITHUB_REPOSITORY
+          export NATRON_REPO_NO_LOCAL_BUILD=1
+          .github/workflows/install_natron_pacman_repo.sh "$PWD" "$PWD/natron-pacman"
+          dependency="${MINGW_PACKAGE_PREFIX}-natron-build-deps-qt5"
+          for attempt in 1 2 3; do
+            if pacman -S --needed --noconfirm --overwrite '*' "$dependency" && pacman -Q "$dependency"; then
+              exit 0
+            fi
+            sleep 15
+          done
+          exit 1
+      - name: Compile Depthtron and its renderer
+        run: |
+          set -euo pipefail
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_FLAGS_RELEASE="-O1 -DNDEBUG" \
+            -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG" \
+            -DCMAKE_PREFIX_PATH="$(cygpath -m "$MINGW_PREFIX")" \
+            -DPython3_EXECUTABLE="$(cygpath -m "$MINGW_PREFIX/bin/python.exe")" \
+            -DNATRON_BUILD_TESTS=OFF -DNATRON_BUILD_CONFIG=SNAPSHOT \
+            -DNATRON_INSTALL_LAYOUT=PORTABLE -DNATRON_NO_ASSERTIONS=ON -DNATRON_USE_OPENMP=ON
+          cmake --build build --parallel "$(nproc)" --target Natron NatronRenderer NatronPython
+          cmake --install build --prefix "$(cygpath -m "$PWD/depthtron-core")"
+          test -f depthtron-core/bin/Natron.exe
+          test -f depthtron-core/bin/NatronRenderer.exe
+          git rev-parse HEAD > depthtron-core/commit.txt
+          g++ --version > depthtron-core/runtime.txt
+          python -c 'import sys, PySide2; print(sys.version); print("PySide2", PySide2.__version__)' >> depthtron-core/runtime.txt
+          for exe in depthtron-core/bin/*.exe; do
+            printf '\n=== %s ===\n' "$exe"
+            objdump -p "$exe" | sed -n 's/^[[:space:]]*DLL Name: //p'
+          done >> depthtron-core/runtime.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: depthtron-windows-x64-core
+          path: depthtron-core
+          if-no-files-found: error
