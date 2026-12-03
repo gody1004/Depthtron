@@ -1,4 +1,15 @@
-# Natron
+# 뎁스트론 (Depthtron)
+
+뎁스트론은 Natron의 `RB-2.6`을 기반으로 한 오픈소스 합성 프로그램입니다.
+
+- **파일 → 열기**에서는 Nuke `.nk` 프로젝트를 가져옵니다. 프로젝트 파일을 창에 끌어 놓아도 열 수 있습니다.
+- 첫 구현은 Read, Write, Constant, Grade, Transform, Merge2, Dot, Viewer의 기본 노드와 연결을 변환합니다. 일부 정적 값과 프로젝트 프레임 범위, fps, 이미지 규격도 읽습니다.
+- 그룹, 기즈모, 애니메이션, 수식과 아직 대응하지 않는 설정은 옮기지 못할 수 있습니다. 가져오기 경고와 렌더 결과를 확인하세요. 스크립트에 들어 있는 Tcl과 Python은 실행하지 않습니다.
+- EXR·MOV 같은 미디어는 Read 노드로 불러옵니다. 저장은 Natron 형식을 사용하며, 이 버전의 파일 열기는 `.nk`를 대상으로 합니다.
+
+아래는 빌드 환경과 라이선스를 포함한 원본 Natron 안내입니다.
+
+## Natron
 
 [![GPL2 License](http://img.shields.io/:license-gpl2-blue.svg?)](https://github.com/NatronGitHub/Natron/blob/master/LICENSE.txt) [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-v1.4%20adopted-ff69b4.svg)](CODE_OF_CONDUCT.md) [![CI](https://github.com/NatronGitHub/Natron/actions/workflows/ci.yml/badge.svg?branch=RB-2.6)](https://github.com/NatronGitHub/Natron/actions/workflows/ci.yml) [![Documentation Status](https://readthedocs.org/projects/natron/badge/?version=rb-2.6)](https://natron.readthedocs.io/en/rb-2.6/) [![Packaging status](https://repology.org/badge/tiny-repos/natron.svg)](https://repology.org/project/natron/badges) [![OpenHub](https://www.openhub.net/p/natron/widgets/project_thin_badge?format=gif&ref=Thin+badge)](https://www.openhub.net/p/Natron)
 

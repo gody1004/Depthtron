@@ -240,11 +240,12 @@ public:
     static bool isPythonProjectFile(const QString& filePath) WARN_UNUSED_RETURN;
 
     /**
-     * @brief Whether filePath, chosen by the user (command line, macOS file-open event, drop), is opened as a project:
-     * a .ntp file, or a .py file that isPythonProjectFile(). Suffixes are compared case-insensitively, as on
-     * the file systems of macOS and Windows; other .py files are Python scripts (hasPythonFileExtension()).
+     * @brief Identifies .nk, native .ntp, and .py project files, case-insensitively.
+     * Front ends can restrict which project formats they open.
      **/
     static bool isProjectFile(const QString& filePath) WARN_UNUSED_RETURN;
+
+    static bool hasNkFileExtension(const QString& filePath) WARN_UNUSED_RETURN;
 
     // Whether the suffix of filePath is NATRON_PYTHON_FILE_EXT (resp. NATRON_PROJECT_FILE_EXT), case-insensitively
     static bool hasPythonFileExtension(const QString& filePath) WARN_UNUSED_RETURN;
@@ -595,6 +596,8 @@ private:
     bool loadProjectImpl(const QString & path, const QString & name, bool isUntitledAutosave, bool attemptToLoadAutosave, bool isNamedAutoSave);
     NodesRestoreStatus loadProjectInternal(const QString & path, const QString & name, bool isAutoSave,
                                            bool isUntitledAutosave, bool* mustSave) WARN_UNUSED_RETURN;
+
+    void loadNkProjectInternal(const QString& filePath);
 
     // Loads a project saved in eProjectFileFormatPython (see loadProjectImpl())
     void loadPythonProjectInternal(const QString & path, const QString & name);

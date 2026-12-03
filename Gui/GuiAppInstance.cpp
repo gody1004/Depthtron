@@ -417,25 +417,26 @@ GuiAppInstance::loadInternal(const CLArgs& cl,
             handleFileOpenEvent( imageFile.toStdString() );
         }
     } else {
-        const bool isProject = Project::isProjectFile( info.absoluteFilePath() );
-        if ( !isProject && Project::hasPythonFileExtension( info.fileName() ) ) {
+        const bool isNkProject = Project::hasNkFileExtension(info.fileName());
+        if ( Project::hasPythonFileExtension(info.fileName()) && !Project::isPythonProjectFile(info.absoluteFilePath()) ) {
             appPTR->setLoadingStatus( tr("Loading script: ") + cl.getScriptFilename() );
 
             ///If this is a Python script, execute it
             loadPythonScript(info);
             execOnProjectCreatedCallback();
-        } else if (isProject) {
-            ///Otherwise just load the project specified (a .ntp file, or a project saved as a Python script).
+        } else if (isNkProject) {
             QString name = info.fileName();
             QString path = info.path();
             StrUtils::ensureLastPathSeparator(path);
             appPTR->setLoadingStatus(tr("Loading project: ") + path + name);
-            getProject()->loadProject(path, name);
+            if (!getProject()->loadProject(path, name)) {
+                execOnProjectCreatedCallback();
+            }
             ///remove any file open event that might have occurred
             appPTR->setFileToOpen( QString() );
         } else {
-            Dialogs::errorDialog( tr("Invalid file").toStdString(),
-                                  tr("%1 only accepts python scripts or .ntp project files").arg( QString::fromUtf8(NATRON_APPLICATION_NAME) ).toStdString() );
+            Dialogs::errorDialog(tr("프로젝트 열기").toStdString(), tr(".nk 프로젝트만 열 수 있습니다.").toStdString());
+            getProject()->createViewer();
             execOnProjectCreatedCallback();
         }
     }
@@ -1346,12 +1347,9 @@ GuiAppInstance::newProject()
 void
 GuiAppInstance::handleFileOpenEvent(const std::string &filename)
 {
-    // the file as given: Project::isProjectFile() may read it (a .py file)
     if ( Project::isProjectFile( QString::fromUtf8( filename.c_str() ) ) ) {
         AppInstancePtr app = getGui()->openProject(filename);
-        if (!app) {
-            Dialogs::errorDialog(tr("Project").toStdString(), tr("Failed to open project").toStdString() + ' ' + filename);
-        }
+        Q_UNUSED(app);
     } else {
         appPTR->handleImageFileOpenRequest(filename);
     }

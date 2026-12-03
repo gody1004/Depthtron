@@ -850,6 +850,7 @@ GuiApplicationManager::getLinkToMultCursor() const
 bool
 GuiApplicationManager::initGui(const CLArgs& args)
 {
+    QApplication::setApplicationDisplayName( QString::fromUtf8(NATRON_APPLICATION_DISPLAY_NAME) );
     QSettings settings( QString::fromUtf8(NATRON_ORGANIZATION_NAME), QString::fromUtf8(NATRON_APPLICATION_NAME) );
 
     //load custom fonts

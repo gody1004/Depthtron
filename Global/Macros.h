@@ -81,6 +81,7 @@ namespace Python { }
 #define NATRON_ORGANIZATION_DOMAIN_SUB "inria"
 #define NATRON_ORGANIZATION_DOMAIN NATRON_ORGANIZATION_DOMAIN_SUB "." NATRON_ORGANIZATION_DOMAIN_TOPLEVEL
 #define NATRON_APPLICATION_NAME "Natron"
+#define NATRON_APPLICATION_DISPLAY_NAME "Depthtron"
 #define NATRON_WEBSITE_URL "http://natrongithub.github.io"
 #define NATRON_FORUM_URL "https://discuss.pixls.us/c/software/natron"
 #define NATRON_ISSUE_TRACKER_URL "https://github.com/NatronGitHub/Natron/issues"
@@ -94,6 +95,7 @@ namespace Python { }
 // - App/NatronInfo.plist.in (macOS)
 // - Gui/GuiApplicationManager10.cpp (comment in the QFileOpenEvent handler)
 #define NATRON_PROJECT_FILE_EXT "ntp"
+#define NATRON_NK_FILE_EXT "nk"
 // The extension of Python scripts, PyPlugs and projects saved as a Python script (eProjectFileFormatPython):
 // Project::isProjectFile() tells a Python project from the others by its content.
 #define NATRON_PYTHON_FILE_EXT "py"

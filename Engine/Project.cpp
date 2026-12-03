@@ -304,9 +304,16 @@ Project::hasProjectFileExtension(const QString& filePath)
 }
 
 bool
+Project::hasNkFileExtension(const QString& filePath)
+{
+    return QFileInfo(filePath).suffix().compare(QLatin1String(NATRON_NK_FILE_EXT), Qt::CaseInsensitive) == 0;
+}
+
+bool
 Project::isProjectFile(const QString& filePath)
 {
-    return hasProjectFileExtension(filePath) || ( hasPythonFileExtension(filePath) && isPythonProjectFile(filePath) );
+    return hasNkFileExtension(filePath) || hasProjectFileExtension(filePath) ||
+           ( hasPythonFileExtension(filePath) && isPythonProjectFile(filePath) );
 }
 
 // The suffix of the auto-saves, after ".ntp". Binary auto-saves don't use the ".autosave" suffix of
@@ -543,6 +550,20 @@ Project::loadProjectImpl(const QString & path,
     try {
         QString realPath = path;
         StrUtils::ensureLastPathSeparator(realPath);
+        if (!isUntitledAutosave && !isNamedAutoSave && hasNkFileExtension(name)) {
+            try {
+                FlagSetter loadingProject(true, &_imp->isLoadingProject, &_imp->isLoadingProjectMutex);
+                LoadProjectSplashScreen_RAII splash(getApp(), name);
+                loadNkProjectInternal(realPath + name);
+                Q_EMIT projectNameChanged(realPath + name, true);
+                finishLoad(true);
+            } catch (...) {
+                reset(false, true);
+                throw;
+            }
+            refreshViewersAndPreviews();
+            return true;
+        }
         QString realName = name;
         bool isAutoSave = isUntitledAutosave || isNamedAutoSave;
         if (isNamedAutoSave) {

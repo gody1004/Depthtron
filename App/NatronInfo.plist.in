@@ -18,6 +18,8 @@
 	<string>@NATRON_BUNDLE_SIGNATURE@</string>
 	<key>CFBundleName</key>
 	<string>@NATRON_BUNDLE_EXECUTABLE@</string>
+        <key>CFBundleDisplayName</key>
+        <string>Depthtron</string>
 	<key>CFBundleExecutable</key>
 	<string>@NATRON_BUNDLE_EXECUTABLE@</string>
 	<key>CFBundleIdentifier</key>

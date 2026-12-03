@@ -183,8 +183,11 @@ withProjectFileExtension(const QString& fileName,
 void
 updateRecentFiles(const QString & filename)
 {
+    if (!Project::hasNkFileExtension(filename)) {
+        return;
+    }
     QSettings settings;
-    QStringList recentFiles = settings.value( QString::fromUtf8("recentFileList") ).toStringList();
+    QStringList recentFiles = settings.value( QString::fromUtf8("depthtronRecentProjectList") ).toStringList();
 
     recentFiles.removeAll(filename);
     recentFiles.prepend(filename);
@@ -192,7 +195,7 @@ updateRecentFiles(const QString & filename)
         recentFiles.removeLast();
     }
 
-    settings.setValue(QString::fromUtf8("recentFileList"), recentFiles);
+    settings.setValue(QString::fromUtf8("depthtronRecentProjectList"), recentFiles);
     appPTR->updateAllRecentFileMenus();
 }
 
@@ -1083,8 +1086,7 @@ Gui::openProject()
 {
     std::vector<std::string> filters;
 
-    filters.push_back(NATRON_PROJECT_FILE_EXT);
-    filters.push_back("py"); // a project saved as a Python script (see Project::saveProjectAsPython())
+    filters.push_back(NATRON_NK_FILE_EXT);
     std::string selectedFile =  popOpenFileDialog( false, filters, _imp->_lastLoadProjectOpenedDir.toStdString(), false );
 
     if ( !selectedFile.empty() ) {
@@ -1108,7 +1110,12 @@ Gui::openProjectInternal(const std::string & absoluteFileName,
 {
     QFileInfo file( QString::fromUtf8( absoluteFileName.c_str() ) );
 
-    if ( !file.exists() ) {
+    if (!Project::hasNkFileExtension(file.fileName())) {
+        Dialogs::errorDialog(tr("프로젝트 열기").toStdString(), tr(".nk 프로젝트만 열 수 있습니다.").toStdString());
+        return AppInstancePtr();
+    }
+    if (!file.isFile()) {
+        Dialogs::errorDialog(tr("프로젝트 열기").toStdString(), tr("파일을 찾을 수 없습니다 (%1)").arg(file.filePath()).toStdString());
         return AppInstancePtr();
     }
     QString fileUnPathed = file.fileName();
@@ -1143,7 +1150,9 @@ Gui::openProjectInternal(const std::string & absoluteFileName,
         ret = GuiAppInstance::loadProjectInNewWindow(path, fileUnPathed, false, attemptToLoadAutosave);
     }
 
-    updateRecentFiles( QString::fromUtf8( absoluteFileName.c_str() ) );
+    if (ret) {
+        updateRecentFiles(file.absoluteFilePath());
+    }
 
     return ret;
 } // Gui::openProjectInternal

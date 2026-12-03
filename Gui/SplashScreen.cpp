@@ -58,7 +58,8 @@ SplashScreen::SplashScreen(const QString & filePath)
         if ( QString::fromUtf8(NATRON_DEVELOPMENT_STATUS) == QString::fromUtf8(NATRON_DEVELOPMENT_RELEASE_CANDIDATE) ) {
             buildNo = QString::number(NATRON_BUILD_NUMBER);
         }
-        _versionString = tr("v%1 - %2 %3")
+        _versionString = tr("%1 v%2 - %3 %4")
+                         .arg( QString::fromUtf8(NATRON_APPLICATION_DISPLAY_NAME) )
                          .arg( QString::fromUtf8(NATRON_VERSION_STRING) )
                          .arg( QString::fromUtf8(NATRON_DEVELOPMENT_STATUS) )
                          .arg(buildNo);
@@ -70,7 +71,7 @@ SplashScreen::SplashScreen(const QString & filePath)
 #     endif
     } else {
         _versionString = tr("%1 for %2")
-                         .arg( QString::fromUtf8(NATRON_APPLICATION_NAME) )
+                         .arg( QString::fromUtf8(NATRON_APPLICATION_DISPLAY_NAME) )
                          .arg(customBuildString);
 #     if defined(NATRON_CONFIG_SNAPSHOT) || defined(DEBUG)
         // The build date is wanted in snapshot and debug builds (-Wdate-time guards the others).

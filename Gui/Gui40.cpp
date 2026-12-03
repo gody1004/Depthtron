@@ -146,13 +146,13 @@ Gui::updateRecentFileActions()
 
     {
         QSettings settings;
-        QStringList allfiles = settings.value( QString::fromUtf8("recentFileList") ).toStringList();
+        QStringList allfiles = settings.value( QString::fromUtf8("depthtronRecentProjectList") ).toStringList();
         int numFiles = allfiles.size();
         int iTotal = 0;
 
         for (int i = 0; i < numFiles && iTotal < NATRON_MAX_RECENT_FILES; ++i) {
             QFileInfo fi(allfiles[i]);
-            if ( fi.exists() ) {
+            if (fi.isFile() && Project::hasNkFileExtension(fi.fileName())) {
                 files.push_back(allfiles[i]);
                 fileNames.push_back(fi.fileName());
                 QString dirName = fi.dir().canonicalPath();

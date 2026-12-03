@@ -1147,6 +1147,7 @@ Gui::fileSequencesFromUrls(const QList<QUrl>& urls,
 
     QStringList supportedExtensions;
     supportedExtensions.push_back( QString::fromLatin1(NATRON_PROJECT_FILE_EXT) );
+    supportedExtensions.push_back( QString::fromLatin1(NATRON_NK_FILE_EXT) );
     supportedExtensions.push_back( QString::fromLatin1("py") );
 
     std::vector<std::string> readersFormat;

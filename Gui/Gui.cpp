@@ -206,6 +206,10 @@ Gui::reloadProject()
         return;
     }
     QString filename = proj->getProjectFilename();
+    if (!Project::hasNkFileExtension(filename)) {
+        Dialogs::errorDialog(tr("프로젝트 다시 열기").toStdString(), tr(".nk 프로젝트만 열 수 있습니다.").toStdString());
+        return;
+    }
     QString projectPath = proj->getProjectPath();
     StrUtils::ensureLastPathSeparator(projectPath);
 

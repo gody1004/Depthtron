@@ -395,7 +395,7 @@ CLArgs::printUsage(const std::string& programName)
         "      1-10:1,20-30:2,40-50\n"
         "      1329,2450,123,1-10:2\n"
         "Sample uses:\n"
-        "  %1 /Users/Me/MyNatronProjects/MyProject.ntp\n"
+        "  %3 /Users/Me/MyProjects/MyProject.nk\n"
         "  %1 -b -w MyWriter /Users/Me/MyNatronProjects/MyProject.ntp\n"
         "  %1Renderer -w MyWriter /Users/Me/MyNatronProjects/MyProject.ntp\n"
         "  %1Renderer -w MyWriter /FastDisk/Pictures/sequence'###'.exr 1-100 /Users/Me/MyNatronProjects/MyProject.ntp\n"
@@ -1225,7 +1225,11 @@ CLArgsPrivate::parse()
     }
 
     {
-        QStringList::iterator it = findFileNameWithExtension( QString::fromUtf8(NATRON_PROJECT_FILE_EXT) );
+        QStringList::iterator it = findFileNameWithExtension( QString::fromUtf8(NATRON_NK_FILE_EXT) );
+        if (it == args.end()) {
+            // This also serves the renderer's internal native projects.
+            it = findFileNameWithExtension( QString::fromUtf8(NATRON_PROJECT_FILE_EXT) );
+        }
         if ( it == args.end() ) {
             it = findFileNameWithExtension( QString::fromUtf8(NATRON_PYTHON_FILE_EXT) );
             if (it != args.end()) {
